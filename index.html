@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 52주 신고가 지도 – 업종별 한눈에</title>
+<meta name="description" content="매일 장 마감 후 코스피·코스닥 52주 신고가 종목을 업종별 육각형 지도로 정리합니다. 날짜를 골라 지난 신고가 지도도 볼 수 있어요.">
+<style>
+:root{--ink:#10131a;--mute:#5b6170;--off:#eceff3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 40px}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.bar button,.bar select{font:inherit;font-size:15px;border:1px solid #cfd4dc;background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.bar button:disabled{opacity:.35;cursor:default}
+.bar select{font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-bottom:20px}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:#10131a;color:#fff;border-radius:12px;padding:14px 18px;margin:0 0 24px;text-decoration:none}
+.cta span{font-size:15px}.btns{display:flex;flex-wrap:wrap;gap:8px}
+.cta a{display:inline-flex;align-items:center;gap:8px;background:#f57d00;color:#fff;border-radius:8px;padding:8px 14px 8px 8px;white-space:nowrap;font-weight:700;text-decoration:none}
+.cta a i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#fff;color:#f57d00;font-style:normal;font-weight:900;font-family:Arial,sans-serif}
+.cta a.nv i{color:#03c75a}
+.cta a.nv{background:#03c75a}
+.wrap{display:flex;flex-wrap:wrap;gap:22px 30px;align-items:flex-start}
+.sec h2{font-size:17px;margin:0 0 6px;border-top:2px solid var(--ink);padding-top:6px}
+.sec h2 small{color:var(--mute);font-weight:400;margin-left:6px}
+.hx{display:grid;grid-template-columns:repeat(var(--c),78px);padding-right:40px}
+.hxs{padding-bottom:20px}
+.h{width:78px;height:88px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:12px;line-height:1.2;padding:0 8px;margin-bottom:-20px;text-decoration:none}
+.h b{font-size:12.5px;word-break:keep-all;overflow:hidden;max-height:2.5em}
+.h b.s{font-size:10.5px}.h b.xs{font-size:10px;word-break:break-all}
+.row2{transform:translateX(39px)}.lt{color:var(--ink)}
+.empty{color:var(--mute);padding:30px 0}
+p.note{font-size:13px;color:var(--mute);margin-top:30px}
+</style></head><body><main>
+<h1 id="ttl">52주 신고가 지도</h1>
+<p class="sub" id="sub"></p>
+<div class="bar"><button id="prev" aria-label="이전 날짜">← 이전</button>
+<select id="day" aria-label="날짜 선택"></select>
+<button id="next" aria-label="다음 날짜">다음 →</button></div>
+<div class="key"><span><i style="background:#f6b2a8"></i>0~3%</span><span><i style="background:#ec6a58"></i>3~10%</span><span><i style="background:#c9281e"></i>10~20%</span><span><i style="background:#7d0f0a"></i>20% 이상</span><span><i style="background:#9fb3cc"></i>하락 마감</span></div>
+<div class="cta"><span>왜 올랐는지, 업종별 이유와 뉴스는 블로그에 정리해 두었어요</span><span class="btns"><a href="https://smartinfotips76.com/search?q=%EC%8B%A0%EA%B3%A0%EA%B0%80+%EC%A7%80%EB%8F%84" target="_blank" rel="noopener"><i>B</i>구글 블로그 →</a><a class="nv" href="https://blog.naver.com/PostList.naver?blogId=cypark70&amp;from=postList&amp;categoryNo=19" target="_blank" rel="noopener"><i>N</i>네이버 블로그 →</a></span></div>
+<div class="wrap" id="wrap"></div>
+<div class="cta" style="margin-top:34px"><span>매일 장 마감 후 업데이트됩니다</span><span class="btns"><a href="https://smartinfotips76.com/search?q=%EC%8B%A0%EA%B3%A0%EA%B0%80+%EC%A7%80%EB%8F%84" target="_blank" rel="noopener"><i>B</i>구글 블로그 →</a><a class="nv" href="https://blog.naver.com/PostList.naver?blogId=cypark70&amp;from=postList&amp;categoryNo=19" target="_blank" rel="noopener"><i>N</i>네이버 블로그 →</a></span></div>
+<p class="note">육각형 하나가 종목 하나이며, 누르면 네이버 증권 뉴스가 열립니다. 키움증권 신고가(250일) 자료 기준, ETF·ETN·스팩 제외. 투자 권유가 아닌 정보 정리입니다.</p>
+</main>
+<script src="data.js"></script>
+<script>{
+const ALL=window.NEWHIGH||{},days=Object.keys(ALL).sort().reverse();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=r=>r<0?['#9fb3cc','lt']:r<3?['#f6b2a8','lt']:r<10?['#ec6a58','']:r<20?['#c9281e','']:['#7d0f0a',''];
+const sel=document.getElementById('day'),prev=document.getElementById('prev'),next=document.getElementById('next');
+const label=d=>{const [y,m,dd]=d.split('-');return `${y}년 ${+m}월 ${+dd}일 (${'일월화수목금토'[new Date(d).getDay()]})`};
+sel.innerHTML=days.map(d=>`<option value="${d}">${label(d)}</option>`).join('');
+function show(d){
+ const i=days.indexOf(d);sel.value=d;prev.disabled=i>=days.length-1;next.disabled=i<=0;
+ history.replaceState(null,'','#'+d);
+ const D=(ALL[d]||{}).rows||[];
+ const g={};D.forEach(r=>(g[r.sector]=g[r.sector]||[]).push(r));
+ const secs=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
+ document.getElementById('ttl').textContent=`${+d.slice(5,7)}월 ${+d.slice(8)}일 52주 신고가 ${D.length}종목`;
+ document.getElementById('sub').textContent=D.length?`코스피 ${D.filter(r=>r.market==='코스피').length} · 코스닥 ${D.filter(r=>r.market==='코스닥').length} · 많은 업종: `+secs.slice(0,3).map(([s,l])=>`${s} ${l.length}`).join(', '):'';
+ document.getElementById('wrap').innerHTML=D.length?secs.map(([s,l])=>{
+  l.sort((a,b)=>b.amount-a.amount);
+  const c=Math.max(2,Math.min(6,Math.ceil(Math.sqrt(l.length*1.4))));
+  const rows=[];for(let k=0;k<l.length;k+=c)rows.push(l.slice(k,k+c));
+  return `<section class="sec"><h2>${esc(s)}<small>${l.length}종목</small></h2><div class="hxs">`+rows.map((rw,k)=>`<div class="hx ${k%2?'row2':''}" style="--c:${c}">`+rw.map(r=>{const [bg,cl]=col(r.rate);
+   return `<a class="h ${cl}" style="background:${bg}" title="${esc(r.name)} ${r.rate>0?'+':''}${r.rate.toFixed(2)}%" href="https://finance.naver.com/item/news.naver?code=${esc(r.code)}" target="_blank" rel="noopener"><b class="${r.name.length>7?'xs':r.name.length>5?'s':''}">${esc(r.name)}</b>${r.rate>0?'+':''}${r.rate.toFixed(1)}%</a>`}).join('')+`</div>`).join('')+`</div></section>`}).join('')
+  :'<p class="empty">이 날짜에는 자료가 없어요.</p>';
+}
+sel.onchange=()=>show(sel.value);
+prev.onclick=()=>show(days[days.indexOf(sel.value)+1]);
+next.onclick=()=>show(days[days.indexOf(sel.value)-1]);
+const want=location.hash.slice(1);
+if(days.length)show(days.includes(want)?want:days[0]);else document.getElementById('wrap').innerHTML='<p class="empty">아직 자료가 없어요.</p>';
+}</script></body></html>
