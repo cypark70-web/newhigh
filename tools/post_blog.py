@@ -1,0 +1,49 @@
+"""
+Claude 가 GitHub(cypark70-web/newhigh)의 blog/<이름>/ 폴더에 준비해 둔 글을
+구글 블로그에 '이메일로 게시' 방식으로 올립니다.
+사용법:  python post_blog.py tax1219
+(.env 의 BLOGGER_POST_EMAIL, GMAIL_ADDRESS, GMAIL_APP_PASSWORD 를 그대로 씁니다)
+"""
+import os, sys, smtplib, urllib.request
+from email.mime.text import MIMEText
+from dotenv import load_dotenv
+
+REPO = "cypark70-web/newhigh"
+
+
+def get(name, fname):
+    url = f"https://raw.githubusercontent.com/{REPO}/main/blog/{name}/{fname}"
+    with urllib.request.urlopen(url, timeout=20) as r:
+        return r.read().decode("utf-8").strip()
+
+
+def main():
+    load_dotenv()
+    if len(sys.argv) < 2:
+        print("사용법: python post_blog.py 글이름   (예: python post_blog.py tax1219)")
+        return
+    name = sys.argv[1]
+    mark = os.path.abspath(".posted_blogs")
+    done = open(mark, encoding="utf-8").read().split() if os.path.isfile(mark) else []
+    if name in done:
+        print(f"'{name}' 글은 이미 올렸어요 (중복 게시 방지).")
+        return
+    title, body = get(name, "title.txt"), get(name, "post.html")
+    to = os.getenv("BLOGGER_POST_EMAIL", "").strip()
+    user = os.getenv("GMAIL_ADDRESS", "").strip()
+    pw = os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
+    if not (to and user and pw):
+        print(".env 에 블로그 이메일 설정이 없어요.")
+        return
+    msg = MIMEText(body, "html", "utf-8")
+    msg["Subject"], msg["From"], msg["To"] = title, user, to
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as sm:
+        sm.login(user, pw)
+        sm.sendmail(user, [to], msg.as_string())
+    with open(mark, "a", encoding="utf-8") as f:
+        f.write(name + "\n")
+    print(f"구글 블로그에 올렸어요: {title}  (1~2분 뒤 블로그에서 확인하세요)")
+
+
+if __name__ == "__main__":
+    main()
