@@ -1,7 +1,9 @@
 """
 Claude 가 GitHub(cypark70-web/newhigh)의 blog/<이름>/ 폴더에 준비해 둔 글을
 구글 블로그에 '이메일로 게시' 방식으로 올립니다.
-사용법:  python post_blog.py tax1219
+사용법:  python post_blog.py tax1219      (글 하나 바로 올리기)
+        python post_blog.py --queue      (blog/queue.txt 에 적힌 글 중 안 올린 것 모두 올리기,
+                                          윈도우 작업 스케줄러가 30분마다 자동 실행)
 (.env 의 BLOGGER_POST_EMAIL, GMAIL_ADDRESS, GMAIL_APP_PASSWORD 를 그대로 씁니다)
 """
 import os, sys, smtplib, urllib.request
@@ -22,11 +24,27 @@ def main():
     if len(sys.argv) < 2:
         print("사용법: python post_blog.py 글이름   (예: python post_blog.py tax1219)")
         return
-    name = sys.argv[1]
+    if sys.argv[1] == "--queue":
+        url = f"https://raw.githubusercontent.com/{REPO}/main/blog/queue.txt"
+        try:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                names = [x.strip() for x in r.read().decode("utf-8").split() if x.strip()]
+        except Exception as e:
+            print(f"대기 목록을 못 읽었어요: {e}")
+            return
+        for n in names:
+            try:
+                post(n)
+            except Exception as e:
+                print(f"'{n}' 올리기 실패: {e}")
+        return
+    post(sys.argv[1])
+
+
+def post(name):
     mark = os.path.abspath(".posted_blogs")
     done = open(mark, encoding="utf-8").read().split() if os.path.isfile(mark) else []
     if name in done:
-        print(f"'{name}' 글은 이미 올렸어요 (중복 게시 방지).")
         return
     title, body = get(name, "title.txt"), get(name, "post.html")
     to = os.getenv("BLOGGER_POST_EMAIL", "").strip()
