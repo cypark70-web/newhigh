@@ -47,7 +47,17 @@ def post(name):
     if name in done:
         return
     title, body = get(name, "title.txt"), get(name, "post.html")
-    to = os.getenv("BLOGGER_POST_EMAIL", "").strip()
+    # 어느 블로그로 보낼지: blog/<이름>/target.txt 에 적힌 이름(예: health)
+    # -> .env 의 BLOGGER_POST_EMAIL_HEALTH 로 보냄. 없으면 기본 BLOGGER_POST_EMAIL.
+    try:
+        target = get(name, "target.txt").upper()
+    except Exception:
+        target = ""
+    to = os.getenv(f"BLOGGER_POST_EMAIL_{target}", "").strip() if target else ""
+    if target and not to:
+        print(f"'{name}': .env 에 BLOGGER_POST_EMAIL_{target} 가 없어서 건너뛰어요.")
+        return
+    to = to or os.getenv("BLOGGER_POST_EMAIL", "").strip()
     user = os.getenv("GMAIL_ADDRESS", "").strip()
     pw = os.getenv("GMAIL_APP_PASSWORD", "").replace(" ", "").strip()
     if not (to and user and pw):
@@ -60,7 +70,7 @@ def post(name):
         sm.sendmail(user, [to], msg.as_string())
     with open(mark, "a", encoding="utf-8") as f:
         f.write(name + "\n")
-    print(f"구글 블로그에 올렸어요: {title}  (1~2분 뒤 블로그에서 확인하세요)")
+    print(f"구글 블로그({target or '기본'})에 올렸어요: {title}  (1~2분 뒤 블로그에서 확인하세요)")
 
 
 if __name__ == "__main__":
